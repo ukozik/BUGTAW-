@@ -1367,17 +1367,55 @@ async function saveProfile() {
     }
     
 /* AUTH STATE */
-
 function displayAccount(session) {
-  currentUser = session?.user || null;
+  const user = session?.user || null;
 
-  if (currentUser) {
-    showAccount();
-  } else {
+  if (!user) {
+    currentUser = null;
+    displayAccount.lastVerifiedUserId = null;
     activeRoomId = null;
     unsubscribeRealtime();
     showForm('welcome');
+    return;
   }
+
+  currentUser = user;
+
+  if (displayAccount.lastVerifiedUserId === user.id) {
+    showAccount();
+    return;
+  }
+
+  if (displayAccount.checking) return;
+
+  displayAccount.checking = true;
+  message('Checking account status...');
+
+  setTimeout(async () => {
+    const { data: blocked, error } =
+      await db.rpc('is_current_user_blocked');
+
+    displayAccount.checking = false;
+
+    if (currentUser?.id !== user.id) return;
+
+    if (error) {
+      await db.auth.signOut();
+      message('Unable to verify account status. Please try again.');
+      return;
+    }
+
+    if (blocked === true) {
+      await db.auth.signOut();
+      message(
+        'Your account has been permanently blocked. Contact an administrator.'
+      );
+      return;
+    }
+
+    displayAccount.lastVerifiedUserId = user.id;
+    showAccount();
+  }, 0);
 }
 
 function showAccount() {
