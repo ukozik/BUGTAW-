@@ -1272,7 +1272,25 @@ window.login = async function() {
     password
   });
 
-  if (error) message(error.message);
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  const { data: blocked, error: blockError } =
+    await db.rpc('is_current_user_blocked');
+
+  if (blockError) {
+    await db.auth.signOut();
+    message('Unable to verify account status. Please try again.');
+    return;
+  }
+
+  if (blocked === true) {
+    await db.auth.signOut();
+    message('Your account has been permanently blocked. Contact an administrator.');
+    return;
+  }
 };
 
 /* GOOGLE LOGIN */
