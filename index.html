@@ -1420,7 +1420,7 @@ function displayAccount(session) {
 
 function showAccount() {
   showForm('account');
- const savedTab = localStorage.getItem('activeTab');
+const savedTab = 'home';
 const validTabs = ['home', 'discovery', 'message', 'profile'];
 
 const tabToRestore = validTabs.includes(savedTab)
