@@ -2379,48 +2379,6 @@ function displayAccount(session) {
     showForm('welcome');
   }
 }
-
-function showAccount() {
-  showForm('account');
-const savedTab = 'home';
-const validTabs = ['home', 'discovery', 'message', 'profile'];
-
-const tabToRestore = validTabs.includes(savedTab)
-  ? savedTab
-  : 'home';
-
-const tabButton = [...document.querySelectorAll('.bottom-nav button')]
-  .find(btn =>
-    btn.getAttribute('onclick')?.includes(`'${tabToRestore}'`)
-  );
-
-if (tabButton) {
-  showTab(tabToRestore, tabButton);
-} 
-
-  const email = currentUser.email || 'Logged in';
-
-  const userName =
-    currentUser.user_metadata?.full_name ||
-    currentUser.user_metadata?.name ||
-    email.split('@')[0];
-
-  const initial = userName.trim().charAt(0).toUpperCase();
-
-  document.getElementById('userEmail').textContent = email;
-  document.getElementById('profileName').textContent = userName;
-  document.getElementById('profileUserId').textContent =
-  'ID: ' + currentUser.id;
-  document.getElementById('profileAvatar').textContent = initial;
-
-  loadProfile();
-
-loadRooms();
-restoreLastRoom();
-
-subscribeRealtime();
-  initAdminBackgroundManager();
-}
     
 /* LOAD ACTIVE ROOMS */
 
