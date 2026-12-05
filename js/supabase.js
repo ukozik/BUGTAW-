@@ -1,1 +1,0 @@
-/* BUGTAW — Supabase Connection */
